@@ -292,6 +292,8 @@ The function names and arguments are unchanged. The differences:
 
 ## Security
 
+Report vulnerabilities privately, see [SECURITY.md](SECURITY.md).
+
 **Templates are code.** Render only templates you trust, from files or
 strings you control:
 
@@ -348,6 +350,8 @@ process limits (php-fpm `request_terminate_timeout`, cgroups) as well.
 - libteng 5.0.13 does not process `%include` in dictionary files.
 
 ## Development and tests
+
+Contributions are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 After `phpize && ./configure`:
 

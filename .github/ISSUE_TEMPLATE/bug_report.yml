@@ -1,0 +1,35 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Security problems must not be reported here, see SECURITY.md.
+  - type: input
+    id: php
+    attributes:
+      label: PHP version
+      description: Output of `php -v` (NTS or ZTS)
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: tengphp and libteng version
+      description: "`php -r 'echo phpversion(\"teng\");'` and the libteng tag"
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      description: PHP code and template that show the problem
+      render: php
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual result
+    validations:
+      required: true

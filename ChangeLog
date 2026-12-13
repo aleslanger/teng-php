@@ -1,5 +1,5 @@
 2.0.0
-Released: unreleased
+Released: 2026-12-13
 Port to PHP 8.1+ and libteng 5: Teng/TengFragment objects instead of
 resources, arginfo and type checks, typed int/float data, persistent engine
 cache per process/thread, path-based fragment handles (fixes use-after-free
