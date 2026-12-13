@@ -1,0 +1,20 @@
+2.0.0
+Released: unreleased
+Port to PHP 8.1+ and libteng 5: Teng/TengFragment objects instead of
+resources, arginfo and type checks, typed int/float data, persistent engine
+cache per process/thread, path-based fragment handles (fixes use-after-free
+with libteng 5 sibling fragments), .phpt suite incl. ported libteng scenarios.
+ValueError for a lang containing "/" or NUL (it could read dictionaries
+outside the template root), an empty template path and NUL in the template
+root; a failed teng_add_fragment() no longer leaves an empty fragment.
+Security hardening: unknown content types (which disabled escaping) are
+rejected, skin may not contain "/", data nesting is limited to 256 levels,
+relative template roots follow PHP's working directory.
+Docker build for NTS and ZTS with a pinned libteng, GitHub Actions CI
+(PHP 8.1-8.6 NTS/ZTS, valgrind, -Werror, ASan/UBSan), release workflow,
+PIE support (composer.json). Licensed under the PHP License, version 4
+(BSD-3-Clause), as allowed by section 4 of the PHP License 2.02.
+
+1.0.0
+Released: 2017-02-13
+Initial PHP5 extension release.

@@ -1,0 +1,47 @@
+{
+    "name": "aleslanger/tengphp",
+    "type": "php-ext",
+    "description": "PHP extension for Teng, the general purpose C++ templating engine by Seznam.cz",
+    "keywords": [
+        "teng",
+        "template",
+        "templating",
+        "extension",
+        "seznam"
+    ],
+    "homepage": "https://github.com/aleslanger/teng-php",
+    "license": "BSD-3-Clause",
+    "authors": [
+        {
+            "name": "Ondrej Prochazka",
+            "role": "Author"
+        },
+        {
+            "name": "Aleš Langer",
+            "homepage": "https://github.com/aleslanger",
+            "role": "Co-author, maintainer"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/aleslanger/teng-php/issues",
+        "source": "https://github.com/aleslanger/teng-php"
+    },
+    "require": {
+        "php": ">=8.1,<8.7"
+    },
+    "php-ext": {
+        "extension-name": "teng",
+        "support-zts": true,
+        "support-nts": true,
+        "os-families": [
+            "linux"
+        ],
+        "configure-options": [
+            {
+                "name": "with-teng",
+                "description": "Installation prefix of libteng 5 (found through pkg-config when omitted)",
+                "needs-value": true
+            }
+        ]
+    }
+}

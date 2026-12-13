@@ -1,0 +1,340 @@
+<?php
+// Ported from teng-lib/tests/fun-{string,number,escaping,other}.cc
+
+$noConfig = ['config' => '', 'dict' => ''];
+
+return [
+    // fun-string.cc
+    [
+        'name' => 'len of integer',
+        'source' => 'fun-string.cc:52',
+        'template' => '${len(3)}',
+        'data' => ['empty' => '', 'nonempty' => 'FGHJ', 'utf' => 'čřžýa'],
+        'expect' => '1',
+    ],
+    [
+        'name' => 'len of real',
+        'source' => 'fun-string.cc:64',
+        'template' => '${len(3.12345678)}',
+        'data' => ['empty' => '', 'nonempty' => 'FGHJ', 'utf' => 'čřžýa'],
+        'expect' => '8',
+    ],
+    [
+        'name' => 'len of utf-8 literal',
+        'source' => 'fun-string.cc:100',
+        'template' => '${len(\'ščřžý\')}',
+        'data' => ['empty' => '', 'nonempty' => 'FGHJ', 'utf' => 'čřžýa'],
+        'expect' => '5',
+    ],
+    [
+        'name' => 'len of empty variable',
+        'source' => 'fun-string.cc:112',
+        'template' => '${len(.empty)}',
+        'data' => ['empty' => '', 'nonempty' => 'FGHJ', 'utf' => 'čřžýa'],
+        'expect' => '0',
+    ],
+    [
+        'name' => 'len of utf-8 variable',
+        'source' => 'fun-string.cc:136',
+        'template' => '${len(.utf)}',
+        'data' => ['empty' => '', 'nonempty' => 'FGHJ', 'utf' => 'čřžýa'],
+        'expect' => '5',
+    ],
+    [
+        'name' => 'nl2br with new lines',
+        'source' => 'fun-string.cc:169',
+        'template' => "%{nl2br('\nab\nsak\nfsdjd\n')}",
+        'expect' => "<br />\nab<br />\nsak<br />\nfsdjd<br />\n",
+    ],
+    [
+        'name' => 'substr of empty string',
+        'source' => 'fun-string.cc:190',
+        'template' => '${substr(\'\', 0, 10)}',
+        'expect' => '',
+    ],
+    [
+        'name' => 'substr two chars',
+        'source' => 'fun-string.cc:214',
+        'template' => '${substr(\'abcd\', 1, 3)}',
+        'expect' => 'bc',
+    ],
+    [
+        'name' => 'substr of utf-8 string',
+        'source' => 'fun-string.cc:226',
+        'template' => '${substr(\'řžýá\', 1, 3)}',
+        'expect' => 'žý',
+    ],
+    [
+        'name' => 'substr with negative indices',
+        'source' => 'fun-string.cc:238',
+        'template' => '${substr(\'abcd\', -3, -1)}',
+        'expect' => 'bc',
+    ],
+    [
+        'name' => 'substr with one index after utf-8 char',
+        'source' => 'fun-string.cc:250',
+        'template' => '${substr("Dlouhý text", 6)}',
+        'expect' => ' text',
+    ],
+    [
+        'name' => 'wordsubstr extends to word boundaries',
+        'source' => 'fun-string.cc:307',
+        'template' => '${wordsubstr(\'there are more words\', 8, 13)}',
+        'expect' => 'are more',
+    ],
+    [
+        'name' => 'wordsubstr with leading spaces',
+        'source' => 'fun-string.cc:343',
+        'template' => '${wordsubstr(\'  there are more words\', 0, 2)}',
+        'expect' => '',
+    ],
+    [
+        'name' => 'wordsubstr with trailing spaces',
+        'source' => 'fun-string.cc:403',
+        'template' => '${wordsubstr(\'there are more words  \', 18, 22)}',
+        'expect' => 'words',
+    ],
+    [
+        'name' => 'reorder with fewer args than used',
+        'source' => 'fun-string.cc:484',
+        'template' => '${reorder(\'lon%{1}gt%{2}ext\', 1)}',
+        'expect' => 'lon1gt%{2}ext',
+        'notice' => 'reorder(): invalid or missing index in format \'%{2}\'',
+    ],
+    [
+        'name' => 'reorder complex usage',
+        'source' => 'fun-string.cc:500',
+        'template' => '${reorder(\'some%{1}long%{1}text%{2}\', \' \', \'!\')}',
+        'expect' => 'some long text!',
+    ],
+    [
+        'name' => 'replace pattern found two times',
+        'source' => 'fun-string.cc:581',
+        'template' => '${replace(\'some text some text\', \'some\', \'repl\')}',
+        'expect' => 'repl text repl text',
+    ],
+    [
+        'name' => 'replace string shorter than pattern',
+        'source' => 'fun-string.cc:545',
+        'template' => '${replace(\'1\', \'nono\', \'repl\')}',
+        'expect' => '1',
+    ],
+    [
+        'name' => 'strtolower of utf-8 string',
+        'source' => 'fun-string.cc:602',
+        'template' => '${strtolower(\'aa345678FGHJKžýáiŮŘČÁÉÍÚ\')}',
+        'expect' => 'aa345678fghjkžýáiůřčáéíú',
+    ],
+    [
+        'name' => 'strtoupper of utf-8 string',
+        'source' => 'fun-string.cc:623',
+        'template' => '${strtoupper(\'aa345678FGHJKžýáiŮŘČÁÉÍÚ\')}',
+        'expect' => 'AA345678FGHJKŽÝÁIŮŘČÁÉÍÚ',
+    ],
+    [
+        'name' => 'regex_replace capture groups in utf-8 string',
+        'source' => 'fun-string.cc:645',
+        'template' => '${regex_replace($toReplace, \'^(ře)(ři)(cha)?\', \'$1$2$3\')}',
+        'data' => ['toReplace' => 'řeři'],
+        'expect' => 'řeři',
+    ],
+    [
+        'name' => 'regex_replace multiple capture groups',
+        'source' => 'fun-string.cc:661',
+        'template' => '${regex_replace(\'abc\', \'^(a)(b)(c)\', \'$1 $2 $3\')}',
+        'expect' => 'a b c',
+    ],
+
+    // fun-number.cc
+    [
+        'name' => 'numformat with too few args',
+        'source' => 'fun-number.cc:70',
+        'template' => '${numformat(3)}',
+        'expect' => 'undefined',
+        'notice' => 'numformat(): the function expects from 2 to 4 args',
+    ],
+    [
+        'name' => 'numformat with valid args',
+        'source' => 'fun-number.cc:102',
+        'template' => '${numformat(123123.456, 1, \',\', \'.\')}',
+        'expect' => '123.123,5',
+    ],
+    [
+        'name' => 'round down',
+        'source' => 'fun-number.cc:123',
+        'template' => '${round(3.14, 0)}',
+        'expect' => '3.0',
+    ],
+    [
+        'name' => 'round up',
+        'source' => 'fun-number.cc:135',
+        'template' => '${round(3.74, 0)}',
+        'expect' => '4.0',
+    ],
+    [
+        'name' => 'int of real',
+        'source' => 'fun-number.cc:156',
+        'template' => '${int(3.14) + 0}',
+        'expect' => '3',
+    ],
+    [
+        'name' => 'int of string with suffix, errors disabled',
+        'source' => 'fun-number.cc:180',
+        'template' => '${int(\'3suffix\', 1) + 0}',
+        'expect' => '3',
+    ],
+    [
+        'name' => 'int of string with suffix, default errors',
+        'source' => 'fun-number.cc:192',
+        'template' => '${int(\'3suffix\') + 0}',
+        'expect' => 'undefined',
+        'notice' => 'int(): can\'t convert string to int',
+    ],
+    [
+        'name' => 'isnumber of real',
+        'source' => 'fun-number.cc:241',
+        'template' => '${isnumber(3.14)}',
+        'expect' => '1',
+    ],
+    [
+        'name' => 'isnumber of string',
+        'source' => 'fun-number.cc:265',
+        'template' => '${isnumber(\'s\')}',
+        'expect' => '0',
+    ],
+    [
+        'name' => 'isnumber of regex',
+        'source' => 'fun-number.cc:277',
+        'template' => '${isnumber(/s/)}',
+        'expect' => '0',
+    ],
+
+    // fun-escaping.cc
+    [
+        'name' => 'urlescape special chars, raw print',
+        'source' => 'fun-escaping.cc:46',
+        'template' => '%{urlescape("\'asdf!@#$%^&*(\\"")}',
+        'options' => $noConfig,
+        'expect' => '%27asdf%21%40%23%24%25%5E%26%2A%28%22',
+    ],
+    [
+        'name' => 'urlescape real url, raw print',
+        'source' => 'fun-escaping.cc:60',
+        'template' => '%{urlescape("abccde&=+: #")}',
+        'options' => $noConfig,
+        'expect' => 'abccde%26%3D%2B%3A%20%23',
+    ],
+    [
+        'name' => 'urlescape utf-8 char',
+        'source' => 'fun-escaping.cc:67',
+        'template' => '<?teng expr urlescape(\'¢\')?>',
+        'options' => $noConfig,
+        'expect' => '%C2%A2',
+    ],
+    [
+        'name' => 'urlunescape, escaping print',
+        'source' => 'fun-escaping.cc:86',
+        'template' => '${urlunescape("%27asdf%21%40%23%24%25%5E%26%2A%28")}',
+        'options' => $noConfig,
+        'expect' => '\'asdf!@#$%^&amp;*(',
+    ],
+    [
+        'name' => 'escape in html content type',
+        'source' => 'fun-escaping.cc:102',
+        'template' => '%{escape(\'some<b>text&\\\'"\')}',
+        'expect' => 'some&lt;b&gt;text&amp;\'&quot;',
+    ],
+    [
+        'name' => 'escape in quoted-string content type',
+        'source' => 'fun-escaping.cc:120',
+        'template' => '<?teng ctype \'quoted-string\'?>'
+            . '%{escape(\'some<b>#text&\\\'"\')}'
+            . '<?teng endctype?>',
+        'expect' => 'some<b>#text&\\\'\\"',
+    ],
+    [
+        'name' => 'unescape in html content type',
+        'source' => 'fun-escaping.cc:141',
+        'template' => '%{unescape(\'some&lt;b&gt;text&amp;\\\'&quot;\')}',
+        'expect' => 'some<b>text&\'"',
+    ],
+    [
+        'name' => 'quoteescape in html content type',
+        'source' => 'fun-escaping.cc:180',
+        'template' => "%{quoteescape('some<b>text&\\'\"\n')}",
+        'expect' => 'some<b>text&\\\'\\"\\n',
+    ],
+    [
+        'name' => 'print escaping disabled by config',
+        'source' => 'fun-escaping.cc:219',
+        'template' => '%{unescape(\'s&lt;b&gt;t&amp;\\\'&quot;\')}',
+        'options' => ['config' => 'teng.no-print-escape.conf'],
+        'expect' => '%{unescape(\'s&lt;b&gt;t&amp;\\\'&quot;\')}',
+    ],
+
+    // fun-other.cc
+    [
+        'name' => 'isenabled shorttag',
+        'source' => 'fun-other.cc:50',
+        'template' => '${isenabled(\'shorttag\')}',
+        'expect' => '1',
+    ],
+    [
+        'name' => 'isenabled bytecode',
+        'source' => 'fun-other.cc:66',
+        'template' => '${isenabled(\'bytecode\')}',
+        'expect' => '0',
+    ],
+    [
+        'name' => 'isenabled unknown option',
+        'source' => 'fun-other.cc:82',
+        'template' => '${isenabled(\'unknown-option\')}',
+        'expect' => 'undefined',
+        'notice' => 'isenabled(): Unknown feature \'unknown-option\'',
+    ],
+    [
+        'name' => 'dictexist in default dict',
+        'source' => 'fun-other.cc:107',
+        'template' => '${dictexist(\'dict_txt\')}',
+        'expect' => '1',
+    ],
+    [
+        'name' => 'dictexist for key from other language',
+        'source' => 'fun-other.cc:119',
+        'template' => '${dictexist(\'dict_cs_txt\')}',
+        'expect' => '0',
+    ],
+    [
+        'name' => 'dictexist in cs dict',
+        'source' => 'fun-other.cc:135',
+        'template' => '${dictexist(\'dict_cs_txt\')}',
+        'options' => ['lang' => 'cs'],
+        'expect' => '1',
+    ],
+    [
+        'name' => 'getdict in default dict',
+        'source' => 'fun-other.cc:196',
+        'template' => '${getdict(\'dict_txt\')}',
+        'expect' => 'value',
+    ],
+    [
+        'name' => 'getdict missing key with default',
+        'source' => 'fun-other.cc:220',
+        'template' => '${getdict(\'dict_cs_txt\', \'default\')}',
+        'expect' => 'default',
+    ],
+    [
+        'name' => 'getdict in en dict',
+        'source' => 'fun-other.cc:276',
+        'template' => '${getdict(\'dict_en_txt\')}',
+        'options' => ['lang' => 'en'],
+        'expect' => 'value',
+    ],
+    [
+        'name' => 'getdict missing key in cs dict',
+        'source' => 'fun-other.cc:248',
+        'template' => '${getdict(\'dict_txt\')}',
+        'options' => ['lang' => 'cs'],
+        'expect' => 'undefined',
+    ],
+];
