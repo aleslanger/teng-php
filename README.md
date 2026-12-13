@@ -99,7 +99,8 @@ g++ libglib2.0-dev libpcre2-dev`.
 
 [PIE](https://github.com/php/pie), the PHP Installer for Extensions, builds
 and installs the extension from source in one step (libteng from step 1 is
-still required):
+still required). PIE itself needs `unzip` (or the PHP `zip` extension) and
+`libtool`; on Debian/Ubuntu: `apt-get install unzip libtool`.
 
 ```sh
 pie install aleslanger/tengphp
